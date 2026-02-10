@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Food Tracking Application</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background-color: whitesmoke;
+    padding: 20px;
+}
+
+.box {
+    margin: 50px auto;
+    background: white;
+    padding: 20px;
+    width: 450px;
+    border-radius: 8px;
+    box-shadow: 0px 0px 10px lightgray;
+}
+
+select, input, button {
+    width: 100%;
+    padding: 6px;
+    margin-top: 10px;
+    border-radius: 4px;
+    border: 1px solid lightgray;   
+}
+
+button {
+    background-color: royalblue;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: darkblue;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    background: lightgray;
+    margin-top: 5px;
+    padding: 6px;
+    border-radius: 4px;
+}
+
+.total {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.warning {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.danger { 
+color: red; 
+}
+.reduce {
+ color: red;
+ }
+.normal {
+ color: green;
+ }
+
+.error {
+    color: red;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.Login {
+    width: 320px;
+    margin: 60px auto;
+    border: 2px solid black;
+    text-align: center;
+    border-radius: 6px;
+    padding: 20px;
+}
+
+#foodSection {
+ display: none; 
+}
+
+#qty { 
+width: 120px; 
+}
+</style>
+</head>
+
+<body>
+
+<div class="Login" id="log">
+<h1>Food Tracking Application</h1>
+UserName: <input type="text" id="loginUser"><br><br>
+Password: <input type="password" id="pass"><br><br>
+<button id="loginBtn">Login</button>
+<div id="LoginMsg"></div>
+</div>
+
+<div class="box" id="foodSection">
+
+<h2>Food Tracker</h2>
+
+<h3>Enter Weight & Height</h3>
+<input type="number" id="weight" placeholder="Enter Weight (kg)">
+<input type="number" id="height" placeholder="Enter Height (meters)">
+<button id="bmiBtn">Calculate BMI</button>
+<div id="bmiResult" class="warning"></div>
+
+<hr>
+
+<select id="BreakFast">
+<option value="">Select Breakfast</option>
+<option value="Idli" data-price="40" data-cal="120">Idli - ₹40</option>
+<option value="Dosa" data-price="60" data-cal="200">Dosa - ₹60</option>
+<option value="Poha" data-price="50" data-cal="180">Poha - ₹50</option>
+<option value="Upma" data-price="45" data-cal="170">Upma - ₹45</option>
+<option value="Omelette" data-price="35" data-cal="150">Omelette - ₹35</option>
+<option value="Bread Butter" data-price="30" data-cal="220">Bread Butter - ₹30</option>
+</select>
+
+<select id="Lunch">
+<option value="">Select Lunch</option>
+<option value="Veg Meals" data-price="150" data-cal="500">Veg Meals - ₹150</option>
+<option value="Chicken Biryani" data-price="220" data-cal="700">Chicken Biryani - ₹220</option>
+<option value="Curd Rice" data-price="90" data-cal="350">Curd Rice - ₹90</option>
+<option value="Rajma Rice" data-price="130" data-cal="450">Rajma Rice - ₹130</option>
+<option value="Paneer Curry" data-price="180" data-cal="480">Paneer Curry - ₹180</option>
+</select>
+
+<select id="Snacks">
+<option value="">Select Snacks</option>
+<option value="Samosa" data-price="20" data-cal="150">Samosa - ₹20</option>
+<option value="Sandwich" data-price="80" data-cal="250">Sandwich - ₹80</option>
+<option value="Burger" data-price="120" data-cal="550">Burger - ₹120</option>
+<option value="French Fries" data-price="100" data-cal="400">French Fries - ₹100</option>
+<option value="Chips" data-price="30" data-cal="160">Chips - ₹30</option>
+</select>
+
+<select id="Dinner">
+<option value="">Select Dinner</option>
+<option value="Chapati Curry" data-price="120" data-cal="400">Chapati Curry - ₹120</option>
+<option value="Fried Rice" data-price="140" data-cal="420">Fried Rice - ₹140</option>
+<option value="Grilled Chicken" data-price="200" data-cal="480">Grilled Chicken - ₹200</option>
+<option value="Dal Tadka" data-price="110" data-cal="350">Dal Tadka - ₹110</option>
+<option value="Fish Curry" data-price="240" data-cal="520">Fish Curry - ₹240</option>
+</select>
+
+<select id="Drinks">
+<option value="">Select Drinks</option>
+<option value="Tea" data-price="15" data-cal="60">Tea - ₹15</option>
+<option value="Coffee" data-price="25" data-cal="80">Coffee - ₹25</option>
+<option value="Fresh Juice" data-price="70" data-cal="120">Fresh Juice - ₹70</option>
+<option value="Soft Drink" data-price="40" data-cal="150">Soft Drink - ₹40</option>
+<option value="Milkshake" data-price="90" data-cal="300">Milkshake - ₹90</option>
+</select>
+
+<input type="number" id="qty" min="1" placeholder="Enter quantity">
+<button id="addBtn">Add Food</button>
+<button id="clearBtn">Clear Order</button>
+
+<h3>Your Meals</h3>
+<ul id="orderList"></ul>
+
+<div class="total">
+Total Price: ₹<span id="totalAmount">0.00</span>
+</div>
+
+<div class="total">
+Total Calories: <span id="totalCalories">0</span> cal
+</div>
+
+<div id="calorieMessage" class="warning"></div>
+
+</div>
+
+<script>
+
+$("#loginBtn").click(function(){
+    let user = $("#loginUser").val();
+    let pass = $("#pass").val();
+
+    if(user === "" || pass === ""){
+        $("#LoginMsg").removeClass().addClass("error")
+        .text("Enter username and password");
+        return;
+    }
+
+    $("#log").hide();
+    $("#foodSection").show();
+});
+
+
+
+class FoodItem {
+    constructor(category, name, price, calories, qty) {
+        this.category = category;
+        this.name = name;
+        this.price = price;
+        this.calories = calories;
+        this.qty = qty;
+    }
+
+    getTotalPrice() {
+        return this.price * this.qty;
+    }
+
+    getTotalCalories() {
+        return this.calories * this.qty;
+    }
+
+    getDetails() {
+        return this.category + " - " + this.name +
+               " (" + this.qty + ") - ₹" +
+               this.getTotalPrice().toFixed(2) +
+               " | " + this.getTotalCalories() + " cal";
+    }
+}
+
+
+
+
+class FoodApp {
+    constructor() {
+        this.totalPrice = 0;
+        this.totalCalories = 0;
+        this.requiredCalories = 800;
+    }
+
+
+
+
+    setCaloriesByBMI(bmi) {
+        if (bmi > 23) {
+            this.requiredCalories = 1000;
+            $("#bmiResult").removeClass().addClass("warning danger")
+            .text("BMI: " + bmi + " (High). Daily Limit: 1000 Calories");
+        } else {
+            this.requiredCalories = 800;
+            $("#bmiResult").removeClass().addClass("warning normal")
+            .text("BMI: " + bmi + " (Normal). Daily Limit: 800 Calories");
+        }
+        this.checkCalories();
+    }
+
+
+
+
+
+    add(item) {
+        $("#orderList").append("<li>" + item.getDetails() + "</li>");
+        this.totalPrice += item.getTotalPrice();
+        this.totalCalories += item.getTotalCalories();
+        $("#totalAmount").text(this.totalPrice.toFixed(2));
+        $("#totalCalories").text(this.totalCalories);
+        this.checkCalories();
+    }
+
+
+
+
+
+    clearOrder() {
+        this.totalPrice = 0;
+        this.totalCalories = 0;
+        $("#orderList").empty();
+        $("#totalAmount").text("0.00");
+        $("#totalCalories").text("0");
+        $("#calorieMessage").text("");
+    }
+
+
+
+
+    checkCalories() {
+        let box = $("#calorieMessage");
+
+        if (this.totalCalories < this.requiredCalories) {
+            box.removeClass().addClass("warning reduce")
+            .text("Your weight is losing (Below required calories)");
+        }
+        else if (this.totalCalories > this.requiredCalories) {
+            box.removeClass().addClass("warning danger")
+            .text("Your weight is gaining (Above required calories)");
+        }
+        else {
+            box.removeClass().addClass("warning normal")
+            .text("You are maintaining proper calorie intake.");
+        }
+    }
+}
+
+
+
+var app = new FoodApp();
+
+
+
+
+$("#bmiBtn").click(function(){
+    let weight = Number($("#weight").val());
+    let height = Number($("#height").val());
+
+    if (weight <= 0 || height <= 0) {
+        $("#bmiResult").removeClass().addClass("warning danger")
+        .text("Enter valid height and weight");
+        return;
+    }
+
+    let bmi = weight / (height * height);
+    bmi = Math.round(bmi * 100) / 100;
+    app.setCaloriesByBMI(bmi);
+});
+
+
+
+
+$("#addBtn").click(function(){
+
+    let selectedOption = null;
+    let category = "";
+
+    if ($("#BreakFast").val() !== "") {
+        selectedOption = $("#BreakFast option:selected");
+        category = "Breakfast";
+    }
+    else if ($("#Lunch").val() !== "") {
+        selectedOption = $("#Lunch option:selected");
+        category = "Lunch";
+    }
+    else if ($("#Snacks").val() !== "") {
+        selectedOption = $("#Snacks option:selected");
+        category = "Snacks";
+    }
+    else if ($("#Dinner").val() !== "") {
+        selectedOption = $("#Dinner option:selected");
+        category = "Dinner";
+    }
+    else if ($("#Drinks").val() !== "") {
+        selectedOption = $("#Drinks option:selected");
+        category = "Drinks";
+    }
+    else {
+        $("#calorieMessage").removeClass().addClass("warning danger")
+        .text("Please select any food item");
+        return;
+    }
+
+    let qty = Number($("#qty").val());
+
+    if(qty <= 0){
+        $("#calorieMessage").removeClass().addClass("warning danger")
+        .text("Enter valid quantity");
+        return;
+    }
+
+    let name = selectedOption.val();
+    let price = Number(selectedOption.data("price"));
+    let cal = Number(selectedOption.data("cal"));
+
+    let item = new FoodItem(category, name, price, cal, qty);
+    app.add(item);
+
+    $("#BreakFast, #Lunch, #Snacks, #Dinner, #Drinks").val("");
+    $("#qty").val("");
+});
+
+
+
+
+
+$("#clearBtn").click(function(){
+    app.clearOrder();
+});
+
+
+
+</script>
+
+</body>
+</html>
